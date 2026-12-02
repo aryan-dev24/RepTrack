@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap">
-<script src="lib.js"></script>
+<script type="module" src="./main.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 /* ═══════════════════════════════════════════════════
@@ -1407,40 +1407,22 @@ tr:hover td{background:rgba(124,58,237,.04)}
 
 <script>
 // ═══════════════════════════════════════════════
-//  STATE
+//  STATE  (GL and cloud injected by main.js)
 // ═══════════════════════════════════════════════
-let S = GL.normalize(null);
-// Migrate data from old 'plateline' key to 'reptrack'
-try { const old = localStorage.getItem('plateline'); if (old && !localStorage.getItem('reptrack')) { localStorage.setItem('reptrack', old); localStorage.removeItem('plateline'); } } catch(_){}
-try { const r = localStorage.getItem('reptrack'); if (r) S = GL.normalize(JSON.parse(r)); } catch(_){}
+let S = (window.GL ? GL.normalize(null) : {members:[],payments:[],attendance:[],expenses:[],gear:[],settings:{prices:{},offers:[]},paymentProofs:[],seq:1});
 if (!S.paymentProofs) S.paymentProofs = [];
 if (!S.settings.offers) S.settings.offers = [];
+
+// Debounce cloud saves — wait 1.5s of silence before writing
+let _saveTimer = null;
 const save = () => {
-  try {
-    // Guard against localStorage overflow from base64 screenshots (~200-500KB each)
-    // Strip screenshots from old reviewed proofs when data exceeds 3.5MB
-    const data = JSON.stringify(S);
-    if (data.length > 3500000 && S.paymentProofs) {
-      let stripped = 0;
-      S.paymentProofs.forEach(p => {
-        if ((p.status === 'confirmed' || p.status === 'rejected') && p.screenshot) {
-          delete p.screenshot;
-          stripped++;
-        }
-      });
-      if (stripped > 0) toast(`⚠️ Storage full — cleared ${stripped} old screenshot(s) to free space`, 5000);
-    }
-    localStorage.setItem('reptrack', JSON.stringify(S));
-  } catch(e) {
-    // Last resort: strip ALL screenshots
-    try {
-      if (S.paymentProofs) S.paymentProofs.forEach(p => delete p.screenshot);
-      localStorage.setItem('reptrack', JSON.stringify(S));
-      toast('⚠️ Storage limit hit — all screenshots cleared. Data saved.', 5000);
-    } catch(_) {
-      toast('❌ Could not save — storage full. Please export data.', 6000);
-    }
-  }
+  // Always save to localStorage as fast backup
+  try { localStorage.setItem('reptrack', JSON.stringify(S)); } catch(_){}
+  // Debounced Firestore save
+  clearTimeout(_saveTimer);
+  _saveTimer = setTimeout(() => {
+    if (window._cloudSave) window._cloudSave(S);
+  }, 1500);
 };
 
 let currentRole = 'reception';
@@ -4290,4 +4272,24 @@ function checkDailyReminders() {
 setInterval(checkDailyReminders, 60000);
 // Also check on page load (catches if app was open at reminder time already)
 setTimeout(checkDailyReminders, 3000);
+
+// ═══════════════════════════════════════════════
+//  CLOUD SYNC STATUS
+// ═══════════════════════════════════════════════
+function showSyncStatus(msg, color) {
+  let el = document.getElementById('sync-status');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'sync-status';
+    el.style.cssText = 'position:fixed;bottom:72px;right:12px;font-size:.7rem;padding:4px 10px;border-radius:20px;z-index:9999;opacity:.85;pointer-events:none;font-family:inherit;transition:opacity .3s';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.style.background = color;
+  el.style.color = '#fff';
+  el.style.opacity = '.85';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+}
+window._showSyncStatus = showSyncStatus;
 </script>

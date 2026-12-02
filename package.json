@@ -1,15 +1,17 @@
 {
-  "name": "plateline",
+  "name": "reptrack",
   "version": "1.0.0",
-  "description": "Gym Management System",
-  "main": "server.js",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "exceljs": "^4.4.0"
+    "firebase": "^11.0.0"
   },
-  "engines": {
-    "node": ">=18"
+  "devDependencies": {
+    "vite": "^6.1.0"
   }
 }
