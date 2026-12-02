@@ -1,5 +1,16 @@
 <title>RepTrack</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="description" content="Smart Gym Management">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RepTrack">
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap">
 <script type="module" src="./main.js"></script>
@@ -1493,6 +1504,7 @@ function completeFirstSetup() {
   // Update topbar & title
   document.getElementById('gym-name-display').textContent = name;
   document.title = name;
+  _updateAppMeta(name);
 }
 
 function showGymCelebration(gymName, onDone) {
@@ -1587,6 +1599,7 @@ function showGymCelebration(gymName, onDone) {
     document.title = gymName;
     const disp = document.getElementById('gym-name-display');
     if (disp) disp.textContent = gymName;
+    _updateAppMeta(gymName);
   }
 })();
 
@@ -3257,6 +3270,15 @@ function saveSetup() {
   document.title = gn;
   const sb = document.getElementById('splash-brand');
   if (sb) sb.textContent = gn.toUpperCase();
+  _updateAppMeta(gn);
+}
+
+function _updateAppMeta(gymName) {
+  // Update PWA manifest name dynamically
+  document.title = gymName || 'RepTrack';
+  // Update apple-mobile-web-app-title
+  let apl = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (apl) apl.content = gymName;
 }
 
 function savePaymentSetup() {
