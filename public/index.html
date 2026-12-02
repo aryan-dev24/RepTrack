@@ -1,4 +1,4 @@
-<title>Reptrack</title>
+<title>RepTrack</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap">
@@ -1486,19 +1486,107 @@ function completeFirstSetup() {
   if (pin && /^\d{4}$/.test(pin)) S.settings.ownerPin = pin;
   save();
   document.getElementById('setup-screen').style.display = 'none';
-  document.getElementById('role-screen').style.display = 'flex';
-  // Update topbar
+  // Show celebration animation, then role screen
+  showGymCelebration(name, () => {
+    document.getElementById('role-screen').style.display = 'flex';
+  });
+  // Update topbar & title
   document.getElementById('gym-name-display').textContent = name;
-  document.title = name + ' — Reptrack';
-  toast('🎉 ' + name + ' is ready!');
+  document.title = name;
 }
 
-// Update splash brand to gym name if already set
+function showGymCelebration(gymName, onDone) {
+  // Create full-screen celebration overlay
+  const el = document.createElement('div');
+  el.id = 'gym-celebrate';
+  el.innerHTML = `
+    <div class="gc-bg"></div>
+    <div class="gc-content">
+      <div class="gc-rings">
+        <div class="gc-ring r1"></div>
+        <div class="gc-ring r2"></div>
+        <div class="gc-ring r3"></div>
+      </div>
+      <div class="gc-icon">🏋️</div>
+      <div class="gc-name">${gymName.toUpperCase()}</div>
+      <div class="gc-sub">Your gym is ready!</div>
+      <div class="gc-sparks" id="gc-sparks"></div>
+    </div>`;
+  // Inject styles once
+  if (!document.getElementById('gc-styles')) {
+    const st = document.createElement('style');
+    st.id = 'gc-styles';
+    st.textContent = `
+#gym-celebrate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;animation:gc-fade-in .35s ease}
+.gc-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#2d1060 0%,#0d0820 60%,#04040d 100%)}
+.gc-content{position:relative;text-align:center;padding:32px}
+.gc-rings{position:absolute;inset:-80px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.gc-ring{position:absolute;border-radius:50%;border:1.5px solid;animation:gc-spin linear infinite}
+.r1{width:220px;height:220px;border-color:rgba(168,85,247,.6) transparent transparent transparent;animation-duration:2s}
+.r2{width:300px;height:300px;border-color:transparent rgba(6,182,212,.5) transparent transparent;animation-duration:3s;animation-direction:reverse}
+.r3{width:380px;height:380px;border-color:rgba(16,185,129,.4) transparent transparent transparent;animation-duration:4.5s}
+.gc-icon{font-size:4rem;animation:gc-pop .5s .2s both cubic-bezier(.34,1.56,.64,1)}
+.gc-name{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,8vw,3.2rem);font-weight:800;letter-spacing:.08em;
+  background:linear-gradient(135deg,#c084fc,#7c3aed,#06b6d4,#10b981);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:gc-pop .6s .35s both cubic-bezier(.34,1.56,.64,1);margin-top:12px;line-height:1}
+.gc-sub{font-size:1rem;color:var(--fg3);letter-spacing:.18em;text-transform:uppercase;margin-top:12px;animation:gc-fade-in .6s .7s both}
+.gc-sparks{position:absolute;inset:0;pointer-events:none}
+.gc-spark{position:absolute;border-radius:50%;animation:gc-spark-fly linear forwards}
+@keyframes gc-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes gc-spin{to{transform:rotate(360deg)}}
+@keyframes gc-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes gc-spark-fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}}
+@keyframes gc-exit{to{opacity:0;transform:scale(1.08)}}
+#gym-celebrate.exiting{animation:gc-exit .4s ease forwards}`;
+    document.head.appendChild(st);
+  }
+  document.body.appendChild(el);
+
+  // Spawn sparks
+  const sparksEl = el.querySelector('#gc-sparks');
+  const cols = ['#c084fc','#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444'];
+  for (let i = 0; i < 40; i++) {
+    setTimeout(() => {
+      const s = document.createElement('div');
+      s.className = 'gc-spark';
+      const size = 3 + Math.random() * 6;
+      const angle = Math.random() * 360;
+      const dist = 100 + Math.random() * 200;
+      const tx = Math.cos(angle * Math.PI/180) * dist;
+      const ty = Math.sin(angle * Math.PI/180) * dist;
+      Object.assign(s.style, {
+        width: size+'px', height: size+'px',
+        background: cols[Math.floor(Math.random()*cols.length)],
+        left: '50%', top: '45%',
+        marginLeft: (-size/2)+'px', marginTop: (-size/2)+'px',
+        '--tx': tx+'px', '--ty': ty+'px',
+        animationDuration: (.8 + Math.random() * 1.2)+'s',
+        animationDelay: (Math.random() * .4)+'s',
+      });
+      sparksEl.appendChild(s);
+    }, i * 30);
+  }
+
+  // Exit after 2.5s
+  setTimeout(() => {
+    el.classList.add('exiting');
+    setTimeout(() => {
+      el.remove();
+      if (onDone) onDone();
+    }, 400);
+  }, 2500);
+}
+
+// Update splash brand + title to gym name if already set
 (function() {
   const gymName = S.settings.gymName;
   if (gymName) {
     document.getElementById('splash-brand').textContent = gymName.toUpperCase();
     document.getElementById('splash-tagline').textContent = 'Gym Management System';
+    document.title = gymName;
+    const disp = document.getElementById('gym-name-display');
+    if (disp) disp.textContent = gymName;
   }
 })();
 
@@ -3164,7 +3252,11 @@ function saveSetup() {
   S.settings.reminderDays = parseInt(document.getElementById('s-warn').value)||3;
   save();
   toast('💾 Gym info saved!');
-  document.getElementById('gym-name-display').textContent = S.settings.gymName || 'My Gym';
+  const gn = S.settings.gymName || 'My Gym';
+  document.getElementById('gym-name-display').textContent = gn;
+  document.title = gn;
+  const sb = document.getElementById('splash-brand');
+  if (sb) sb.textContent = gn.toUpperCase();
 }
 
 function savePaymentSetup() {
