@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each gym's data is scoped to its gymId (a random ID stored in localStorage)
+    // Test mode: allow all reads/writes. Tighten after launch with auth.
+    match /gyms/{gymId}/data/{doc} {
+      allow read, write: if true;
+    }
+  }
+}

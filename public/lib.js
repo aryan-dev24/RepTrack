@@ -1,4 +1,4 @@
-/* Reptrack shared logic. Runs in the browser (window.GL) and in Node (require). */
+/* Reptrack shared logic. ES module + legacy UMD compat. */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.GL = factory();
@@ -160,3 +160,6 @@
     reminderText, welcomeText, birthdayText, receiptText, buildReport,
   };
 });
+
+// ES module export (for Vite / main.js import)
+export default window.GL;

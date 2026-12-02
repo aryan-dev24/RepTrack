@@ -23,22 +23,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build — inline lib.js into index.html
-        run: |
-          python3 - <<'EOF'
-          with open('public/lib.js') as f:
-              lib = f.read()
-          with open('public/index.html') as f:
-              html = f.read()
-          built = html.replace(
-              '<script src="lib.js"></script>',
-              f'<script>\n{lib}\n</script>'
-          )
-          import os; os.makedirs('dist', exist_ok=True)
-          with open('dist/index.html', 'w') as f:
-              f.write(built)
-          print("Build done →", len(built), "bytes")
-          EOF
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build with Vite
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v4
