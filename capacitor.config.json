@@ -1,0 +1,17 @@
+{
+  "appId": "com.aryandev24.reptrack",
+  "appName": "RepTrack",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#04040d"
+  },
+  "plugins": {
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#04040d"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 0
+    }
+  }
+}
