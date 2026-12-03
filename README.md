@@ -1,65 +1,60 @@
-# Plateline — Gym Management System
+# RepTrack — Smart Gym Management
 
-## Quick Start
+> Live app → **https://aryan-dev24.github.io/RepTrack/**
 
-```bash
-npm install
-npm start
-# Open http://localhost:3000
-```
+A fast, offline-capable gym management app. Works in any browser, syncs across devices via Firebase, and can be installed on Android/iOS as a PWA.
+
+---
 
 ## Features
 
-- Member join form with plans (Trial 7d, 1m, 3m, 6m, 1 year)
-- One-tap Check-In / Check-Out (no ID entry needed)
-- Daily 11 PM owner report (WhatsApp)
-- 9 AM membership expiry reminders to members
-- 8 AM birthday wishes
-- Payment records with WhatsApp receipts
-- Member portal (login by phone)
-- Lead tracker
-- Expenses & salary tracking
-- Equipment / locker register
-- Revenue & peak-hour charts
-- Excel export at `/api/export.xlsx`
+- 🏠 **Owner dashboard** — revenue, active members, pending payments, P&L
+- ✅ **Check-in / Check-out** — one tap, no ID entry needed
+- ➕ **Enroll members** — plans: Trial 7d, 1m, 3m, 6m, 1 year
+- 💳 **Collect payments** — Cash, UPI QR, Card with receipt via WhatsApp
+- 🔍 **Verify** — payment proof review
+- 👥 **Members** — full profile, freeze, renew, delete
+- 📊 **Reports** — revenue, attendance, expiry, pending
+- 🧾 **Expenses** — track outgoings, salary, maintenance
+- 🏋️ **Gear** — equipment register with condition tracking
+- 🏷️ **Pricing** — per-plan prices + limited-time offers
+- 🎨 **Poster generator** — fire/gold/diwali promo posters
+- 🔒 **Role-based access** — Owner (PIN) vs Reception (open)
+- ☁️ **Firebase sync** — real-time across all devices
+- 📱 **PWA** — installable on Android & iOS home screen
 
-## Configuration (.env file)
+---
 
-Create a `.env` file in the project root:
+## Tech Stack
 
+| Layer | Tech |
+|---|---|
+| Frontend | Vanilla JS, single-page app |
+| Build | Vite |
+| Database | Firebase Firestore (real-time sync) |
+| Deploy | GitHub Actions → GitHub Pages |
+| Icons | Custom dumbbell favicon (SVG + ICO + PNG) |
+
+---
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+# Open http://localhost:5173
 ```
-PORT=3000
 
-# WhatsApp Cloud API (Meta)
-WA_TOKEN=your_access_token_here
-WA_PHONE_ID=your_phone_number_id_here
+## Deploy
 
-# Optional: protect the API with a secret key
-APP_KEY=your_secret_key
-```
+Pushes to `main` auto-deploy to GitHub Pages via `.github/workflows/deploy.yml`.
 
-Without `WA_TOKEN`, all messages are written to `data/outbox.json` (dry run).
+Live URL: **https://aryan-dev24.github.io/RepTrack/**
 
-## WhatsApp Setup (Meta Cloud API)
+---
 
-1. Go to https://developers.facebook.com and create an App (Business type)
-2. Add the WhatsApp product
-3. Get your **Phone Number ID** and generate a **temporary access token** (or set up a permanent system user token)
-4. For production, create approved message templates in the Meta Business Manager
-5. Set `WA_TOKEN` and `WA_PHONE_ID` in your `.env`
+## Firebase
 
-## Data
-
-All data is stored in `data/db.json`. The browser version uses `localStorage` (data lives in the browser).
-
-## API Endpoints
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/` | Web app |
-| GET | `/api/state` | Get full state |
-| POST | `/api/state` | Replace full state |
-| GET | `/api/export.xlsx` | Download Excel |
-| POST | `/api/report` | Trigger owner report now |
-
-Add `x-app-key: your_key` header if `APP_KEY` is set.
+Project: `reptrack-gym` on Firebase console.  
+Data path: `gyms/{gymId}/data/state`  
+Each gym gets a random `gymId` stored in localStorage — share it across staff devices so they all see the same data.
