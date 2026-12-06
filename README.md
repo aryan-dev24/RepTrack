@@ -58,3 +58,5 @@ Live URL: **https://aryan-dev24.github.io/RepTrack/**
 Project: `reptrack-gym` on Firebase console.  
 Data path: `gyms/{gymId}/data/state`  
 Each gym gets a random `gymId` stored in localStorage — share it across staff devices so they all see the same data.
+
+
